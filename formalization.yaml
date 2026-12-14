@@ -117,7 +117,7 @@ status:
     finite set of odd primes, as an eventual counting bound for every eps > 0, which is the
     upper-density statement without a limsup); RomanoffProfile.erdos_progression and
     RomanoffProfile.erdos_upper_density (step 2); RomanoffProfile.erdos_set_upper_density (step
-    3, density <= 0.4925, right side kernel-evaluated in 11 decide +kernel chunks of ~65 s);
+    3, density <= 0.4925, right side kernel-evaluated in 11 decide +kernel chunks, 5,148 evaluations after the last prime is summed in closed form);
     RomanoffProfile.exact_le_profile_le_jensen and
     RomanoffProfile.exact_le_profile_le_jensen_erdos (step 4); RomanoffProfile.link_eq,
     RomanoffProfile.link_chain and RomanoffProfile.erdos_profile_pipeline (step 5, single-prime
@@ -148,7 +148,7 @@ automation:
       cost:
         wall_time: "about one day"
         spend_usd: "subscription-based"
-        hardware: "one commodity Linux machine (16 threads) for builds; cost $0 (own machine). The certificate chunks take about 13 CPU-minutes."
+        hardware: "one commodity Linux machine (16 threads) for builds, cost $0 (own machine); independent-kernel replays of the Solution export on rented CPU boxes (about $0.45 in total): con-ron accepted at 20.6 GB peak memory, con-leche at 10.1 GB."
       prompting_notes: "Agents were given the statements, a mathematical proof sketch for each, and the relevant Mathlib names (Jensen's inequality, Nat.isEquivalent_card_prime_modEq)."
   spend_usd: "subscription-based"
   notes: >-

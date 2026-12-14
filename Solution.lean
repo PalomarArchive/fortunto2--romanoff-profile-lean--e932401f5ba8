@@ -1,6 +1,10 @@
 module
 
-public import RomanoffProfile
+public import RomanoffProfile.Main
+public import RomanoffProfile.Covering
+public import RomanoffProfile.Reduction
+public import RomanoffProfile.ErdosSet
+public import RomanoffProfile.Link
 
 @[expose] public section
 

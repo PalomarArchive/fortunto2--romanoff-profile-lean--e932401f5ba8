@@ -29,6 +29,5 @@ theorem good5 : Good 5 := by decide +kernel
 theorem good7 : Good 7 := by decide +kernel
 theorem good13 : Good 13 := by decide +kernel
 theorem good17 : Good 17 := by decide +kernel
-theorem good241 : Good 241 := by decide +kernel
 
 end RomanoffProfile.ErdosSet

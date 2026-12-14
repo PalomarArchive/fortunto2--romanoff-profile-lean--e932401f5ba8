@@ -1,38 +1,72 @@
-"""Data for RomanoffProfile/ErdosSet: masks, chunk values, histogram (glue; brute force cross-check).
+"""Generate the Erdős histogram and Lean chunk values, then check against all six primes.
 
-Erdős' covering set P = {3,5,7,13,17,241}, T = 24. For a residue tuple (y_q), exponent r < 24 is
-killed by q iff 2^r = y_q mod q. nu = number of surviving r. The generating number
-sum_{x < M} B^nu(x), B = 2^24, is computed over mask combinations, split into 15 chunks by the
-masks of 3 and 5. Writes the chunk files RomanoffProfile/ErdosSet/Chunk*.lean.
+A mask kills the exponents r < 24 with 2^r = y mod q. After the first five primes,
+each surviving exponent has a distinct residue mod 241. Exactly s residues thus
+reduce the survivor count from s to s-1. The 15 outer pairs give 11 distinct masks.
 """
-import itertools, math, sys
+import itertools
+import math
+import sys
 from collections import Counter
 from fractions import Fraction as F
 
-P = [3, 5, 7, 13, 17, 241]; T = 24; B = 2 ** T; M = math.prod(P)
-def mask(q, y): return sum(1 << r for r in range(T) if pow(2, r, q) == y)
-def L(q): return list(Counter(mask(q, y) for y in range(q)).items())  # insertion order = Lean order
-def cnt(m): return T - bin(m).count("1")
-def wsum(q, H, acc): return sum(w * H(acc | m) for m, w in L(q))
-def tail(acc):
-    return wsum(7, lambda a: wsum(13, lambda b: wsum(17, lambda c: wsum(241, lambda d: B ** cnt(d), c), b), a), acc)
+P = [3, 5, 7, 13, 17, 241]
+T = 24
+B = 2 ** T
+M = math.prod(P)
 
-hist = [0] * (T + 1)
-for combo in itertools.product(*[L(q) for q in P]):
-    m = 0; w = 1
-    for mm, ww in combo: m |= mm; w *= ww
-    hist[cnt(m)] += w
-assert sum(hist) == M
-N0 = sum(h * B ** k for k, h in enumerate(hist))
-accs = [m3 | m5 for (m3, _), (m5, _) in itertools.product(L(3), L(5))]  # weights of 3, 5 are all 1
-uniq = list(dict.fromkeys(accs))
-chunks = [(a, tail(a)) for a in uniq]
+
+def mask(q, y):
+    return sum(1 << r for r in range(T) if pow(2, r, q) == y)
+
+
+def L(q):
+    return list(Counter(mask(q, y) for y in range(q)).items())
+
+
+# Pack the popcounts of 0..63 in three bits apiece, as in Data.lean.
+packed = sum(i.bit_count() << (3 * i) for i in range(64))
+
+
+def cnt(m):
+    return T - sum((packed >> (3 * ((m >> r) % 64))) % 8 for r in range(0, T, 6))
+
+
+def tail(acc):
+    total = 0
+    for (a, u), (b, v), (c, w) in itertools.product(L(7), L(13), L(17)):
+        s = cnt(acc | a | b | c)
+        total += u * v * w * ((241 - s) * B ** s + s * B ** max(0, s - 1))
+    return total
+
+
+assert len({pow(2, r, 241) for r in range(T)}) == T
+assert all(w == 1 for q in (3, 5) for _, w in L(q))
+accs = [a | b for (a, _), (b, _) in itertools.product(L(3), L(5))]
+chunks = [(a, tail(a)) for a in dict.fromkeys(accs)]
 val = dict(chunks)
-assert sum(val[a] for a in accs) == N0
+N0 = sum(val[a] for a in accs)
+hist = [(N0 // B ** k) % B for k in range(T + 1)]
+
+# Independent reference using every final mask and ordinary bit counts.
+reference = [0] * (T + 1)
+for combo in itertools.product(*(L(q) for q in P)):
+    m = 0
+    w = 1
+    for mm, ww in combo:
+        m |= mm
+        w *= ww
+    reference[T - m.bit_count()] += w
+assert hist == reference and sum(hist) == M
+assert sum(h * B ** k for k, h in enumerate(reference)) == N0
+print("packed:", packed)
+print("kernel leaves:", len(chunks) * math.prod(len(L(q)) for q in P[2:-1]))
 lo = F(6931471803, 10 ** 10)
 ku = math.prod(F(q, q - 1) for q in P) / (T * lo)
 S = sum(h * min(F(1, 2), ku * k) for k, h in enumerate(hist)) / M
-print("hist", hist); print("S <=", float(S), "margin to 0.4925:", float(F(4925, 10000) - S))
+assert F(49243445, 10**8) <= S < F(49243455, 10**8)
+print("hist", hist)
+print("S <=", float(S), "margin to 0.4925:", float(F(4925, 10000) - S))
 for q in P: print(q, L(q))
 if "--write" in sys.argv:
     for i, (acc, v) in enumerate(chunks):

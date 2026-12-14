@@ -19,9 +19,9 @@ public import RomanoffProfile.ErdosSet.Chunk10
 /-!
 # The histogram of `ν` over the residues modulo `M = 5592405`
 
-`#{x < M | ν(x) = k} = hist k`. Route: `ν(x)` is the number of zero bits of the OR of the kill
-masks of the residues `x mod q` (`nuN_eq`); CRT turns the sum over `x < M` into a sum over residue
-tuples (`sum_crt`); each prime's sum collapses to its weighted mask list (`coll`); the generating
+`#{x < M | ν(x) = k} = hist k`. Route: `ν(x)` is the number of zero bits after five kill masks
+and a final exclusion mod 241 (`nuN_eq`); CRT turns the sum over `x < M` into a sum over residue
+tuples (`sum_crt`); the last sum uses injectivity (`sum_last`) and the others use `coll`; the generating
 number `Σ_x B^ν(x)` is then the kernel-checked `N0` (chunks), and base-`B` digits give the counts.
 -/
 
@@ -55,13 +55,77 @@ lemma popc_add (n m : ℕ) :
     have := ih (m / 2)
     rcases Nat.mod_two_eq_zero_or_one m with h | h <;> simp [h] at this ⊢ <;> omega
 
-lemma cnt_eq (m : ℕ) : cnt m = #{r ∈ range 24 | m.testBit r = false} := by
-  have := popc_add 24 m
-  rw [Finset.card_filter]; unfold cnt; omega
+lemma popc_split (n k m : ℕ) :
+    popc (n + k) m = popc n m + popc k (m / 2 ^ n) := by
+  induction n generalizing m with
+  | zero => simp [popc]
+  | succ n ih =>
+    rw [Nat.succ_add, popc, popc, ih, Nat.div_div_eq_div_mul, pow_succ', Nat.add_assoc]
 
-lemma nuN_eq (x : ℕ) : nuN x = cnt (mask 3 (x % 3) ||| mask 5 (x % 5) ||| mask 7 (x % 7) |||
-    mask 13 (x % 13) ||| mask 17 (x % 17) ||| mask 241 (x % 241)) := by
-  rw [cnt_eq, nuN]
+lemma pop6_eq (m : ℕ) : pop6 m = popc 6 m := by
+  have table : ∀ i < 64, pop6 i = popc 6 i := by decide +kernel
+  rw [show pop6 m = pop6 (m % 64) by simp [pop6], table _ (Nat.mod_lt _ (by decide))]
+  simp only [popc]
+  omega
+
+/-- Exponents remaining after the first five primes. -/
+def live (m : ℕ) : Finset ℕ := {r ∈ range 24 | m.testBit r = false}
+
+lemma cnt_eq (m : ℕ) : cnt m = #(live m) := by
+  have h : popc 24 m = pop6 m + pop6 (m / 64) + pop6 (m / 4096) + pop6 (m / 262144) := by
+    rw [popc_split 18 6, popc_split 12 6, popc_split 6 6]
+    simp only [pop6_eq]
+    rfl
+  have := popc_add 24 m
+  rw [cnt, ← h, live, Finset.card_filter]
+  omega
+
+def pow241 (r : ℕ) : ℕ := 2 ^ r % 241
+
+lemma pow241_inj : ∀ i ∈ range 24, ∀ j ∈ range 24, pow241 i = pow241 j → i = j := by
+  decide +kernel
+
+/-- The last residue excludes at most one of the surviving exponents. -/
+def remaining (m y : ℕ) : ℕ := #{r ∈ live m | y ≠ pow241 r}
+
+lemma sum_last (m : ℕ) : ∑ y ∈ range 241, B ^ remaining m y = lastPrime m := by
+  let R := (live m).image pow241
+  have inj : Set.InjOn pow241 (live m : Set ℕ) :=
+    fun i hi j hj => pow241_inj i (mem_filter.mp hi).1 j (mem_filter.mp hj).1
+  have hcard : #R = #(live m) := card_image_of_injOn inj
+  have hsub : R ⊆ range 241 := by
+    intro y hy
+    obtain ⟨r, _, rfl⟩ := mem_image.mp hy
+    exact mem_range.mpr (Nat.mod_lt _ (by decide))
+  have count (y : ℕ) : remaining m y = #(R.erase y) := by
+    unfold remaining
+    rw [← card_image_of_injOn (inj.mono (show
+      (↑{r ∈ live m | y ≠ pow241 r} : Set ℕ) ⊆ ↑(live m) from
+        fun _ hr => (mem_filter.mp hr).1))]
+    congr 1
+    ext z
+    simp only [R, mem_erase, mem_image, mem_filter]
+    constructor
+    · rintro ⟨r, ⟨hr, hn⟩, rfl⟩
+      exact ⟨Ne.symm hn, r, hr, rfl⟩
+    · rintro ⟨hn, r, hr, rfl⟩
+      exact ⟨r, ⟨hr, Ne.symm hn⟩, rfl⟩
+  rw [← Finset.sum_sdiff hsub, lastPrime, cnt_eq]
+  congr 1
+  · calc
+      _ = ∑ _y ∈ range 241 \ R, B ^ #(live m) := by
+        refine sum_congr rfl fun y hy => ?_
+        rw [count, erase_eq_of_notMem (mem_sdiff.mp hy).2, hcard]
+      _ = _ := by rw [sum_const, smul_eq_mul, card_sdiff_of_subset hsub, card_range, hcard]
+  · calc
+      _ = ∑ _y ∈ R, B ^ (#(live m) - 1) := by
+        refine sum_congr rfl fun y hy => ?_
+        rw [count, card_erase_of_mem hy, hcard]
+      _ = _ := by rw [sum_const, smul_eq_mul, hcard]
+
+lemma nuN_eq (x : ℕ) : nuN x = remaining (mask 3 (x % 3) ||| mask 5 (x % 5) |||
+    mask 7 (x % 7) ||| mask 13 (x % 13) ||| mask 17 (x % 17)) (x % 241) := by
+  rw [remaining, live, Finset.filter_filter, nuN]
   congr 1
   apply Finset.filter_congr
   intro r hr
@@ -70,7 +134,7 @@ lemma nuN_eq (x : ℕ) : nuN x = cnt (mask 3 (x % 3) ||| mask 5 (x % 5) ||| mask
     good3.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr', good5.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr',
     good7.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr', good13.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr',
     good17.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr',
-    good241.2.2.2 _ (Nat.mod_lt x (by norm_num)) r hr', decide_eq_false_iff_not, Pset,
+    pow241, decide_eq_false_iff_not, Pset,
     Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, ne_eq, and_assoc]
 
 lemma tup_injOn : Set.InjOn tup (range 5592405 : Set ℕ) := by
@@ -104,27 +168,27 @@ lemma sum_crt {R : Type*} [AddCommMonoid R] (G : ℕ × ℕ × ℕ × ℕ × ℕ
       simp
   rw [← himg, Finset.sum_image tup_injOn]
 
-lemma sum_masks (H : ℕ → ℕ) :
+lemma sum_masks :
     ∑ t ∈ range 3 ×ˢ range 5 ×ˢ range 7 ×ˢ range 13 ×ˢ range 17 ×ˢ range 241,
-      H (mask 3 t.1 ||| mask 5 t.2.1 ||| mask 7 t.2.2.1 ||| mask 13 t.2.2.2.1 |||
-        mask 17 t.2.2.2.2.1 ||| mask 241 t.2.2.2.2.2) =
-    wsum 3 (wsum 5 (wsum 7 (wsum 13 (wsum 17 (wsum 241 H))))) 0 := by
+      B ^ remaining (mask 3 t.1 ||| mask 5 t.2.1 ||| mask 7 t.2.2.1 ||| mask 13 t.2.2.2.1 |||
+        mask 17 t.2.2.2.2.1) t.2.2.2.2.2 =
+    wsum 3 (wsum 5 (wsum 7 (wsum 13 (wsum 17 lastPrime)))) 0 := by
   simp only [Finset.sum_product]
   calc _ = ∑ a ∈ range 3, ∑ b ∈ range 5, ∑ c ∈ range 7, ∑ d ∈ range 13, ∑ e ∈ range 17,
-        wsum 241 H (mask 3 a ||| mask 5 b ||| mask 7 c ||| mask 13 d ||| mask 17 e) :=
+        lastPrime (mask 3 a ||| mask 5 b ||| mask 7 c ||| mask 13 d ||| mask 17 e) :=
       sum_congr rfl fun a _ => sum_congr rfl fun b _ => sum_congr rfl fun c _ =>
-        sum_congr rfl fun d _ => sum_congr rfl fun e _ => coll good241 H _
+        sum_congr rfl fun d _ => sum_congr rfl fun e _ => sum_last _
     _ = ∑ a ∈ range 3, ∑ b ∈ range 5, ∑ c ∈ range 7, ∑ d ∈ range 13,
-        wsum 17 (wsum 241 H) (mask 3 a ||| mask 5 b ||| mask 7 c ||| mask 13 d) :=
+        wsum 17 lastPrime (mask 3 a ||| mask 5 b ||| mask 7 c ||| mask 13 d) :=
       sum_congr rfl fun a _ => sum_congr rfl fun b _ => sum_congr rfl fun c _ =>
         sum_congr rfl fun d _ => coll good17 _ _
     _ = ∑ a ∈ range 3, ∑ b ∈ range 5, ∑ c ∈ range 7,
-        wsum 13 (wsum 17 (wsum 241 H)) (mask 3 a ||| mask 5 b ||| mask 7 c) :=
+        wsum 13 (wsum 17 lastPrime) (mask 3 a ||| mask 5 b ||| mask 7 c) :=
       sum_congr rfl fun a _ => sum_congr rfl fun b _ => sum_congr rfl fun c _ => coll good13 _ _
     _ = ∑ a ∈ range 3, ∑ b ∈ range 5,
-        wsum 7 (wsum 13 (wsum 17 (wsum 241 H))) (mask 3 a ||| mask 5 b) :=
+        wsum 7 (wsum 13 (wsum 17 lastPrime)) (mask 3 a ||| mask 5 b) :=
       sum_congr rfl fun a _ => sum_congr rfl fun b _ => coll good7 _ _
-    _ = ∑ a ∈ range 3, wsum 5 (wsum 7 (wsum 13 (wsum 17 (wsum 241 H)))) (mask 3 a) :=
+    _ = ∑ a ∈ range 3, wsum 5 (wsum 7 (wsum 13 (wsum 17 lastPrime))) (mask 3 a) :=
       sum_congr rfl fun a _ => coll good5 _ _
     _ = _ := by
       rw [← coll good3]
@@ -160,8 +224,8 @@ lemma tail_total : wsum 3 (wsum 5 tail) 0 = N0 :=
 
 /-- The masked form of `ν` along the residue tuple. -/
 def nuT (t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) : ℕ :=
-  cnt (mask 3 t.1 ||| mask 5 t.2.1 ||| mask 7 t.2.2.1 ||| mask 13 t.2.2.2.1 |||
-    mask 17 t.2.2.2.2.1 ||| mask 241 t.2.2.2.2.2)
+  remaining (mask 3 t.1 ||| mask 5 t.2.1 ||| mask 7 t.2.2.1 ||| mask 13 t.2.2.2.1 |||
+    mask 17 t.2.2.2.2.1) t.2.2.2.2.2
 
 lemma nuN_eq_nuT (x : ℕ) : nuN x = nuT (tup x) := nuN_eq x
 
@@ -169,7 +233,7 @@ lemma nuN_eq_nuT (x : ℕ) : nuN x = nuT (tup x) := nuN_eq x
 theorem gen_number : ∑ x ∈ range 5592405, B ^ nuN x = N0 := by
   simp only [nuN_eq_nuT]
   rw [sum_crt (fun t => B ^ nuT t)]
-  exact (sum_masks (fun m => B ^ cnt m)).trans tail_total
+  exact sum_masks.trans tail_total
 
 lemma sum_fiber_nu {R : Type*} [AddCommMonoid R] (f : ℕ → R) :
     ∑ x ∈ range 5592405, f (nuN x) = ∑ k ∈ range 25, #{x ∈ range 5592405 | nuN x = k} • f k := by

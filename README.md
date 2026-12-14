@@ -39,9 +39,10 @@ bounds are stated in the equivalent form "for every ε > 0, eventually A(N) ≤ 
    A(N) ≤ (1/2 − 1/11184810 + ε)·N.
 3. **An explicit bound** (`erdos_set_upper_density`). Step 1 for Erdős' covering set with T = 24.
    The kernel checks the exact survivor histogram (the distribution of ν over all 5,592,405 classes
-   a mod M, computed through the Chinese remainder theorem as a generating number over 175,500
-   combinations of per-prime survivor masks, in 11 chunks checked by `decide +kernel`, about 65 s
-   each, run in parallel) and a rigorous upper bound for the right side using Mathlib's
+   a mod M) via the Chinese remainder theorem. For s exponents surviving the first five primes,
+   exactly s residues mod 241 remove one survivor each. Summing this last prime analytically
+   and sharing repeated masks leaves 5,148 evaluations in 11 chunks checked by `decide +kernel`.
+   The kernel also checks a rigorous upper bound for the right side using Mathlib's
    log 2 > 0.6931471803. The obstruction expression is approximately 0.4924345; the compared theorem
    proves: for every ε > 0, eventually A(N) ≤ (0.4925 + ε)·N.
 4. **Exact base-profile averaging in the shift model** (`exact_le_profile_le_jensen`, and `…_erdos`
@@ -107,7 +108,8 @@ lake build
 bash scripts/verify-comparator.sh    # Palomar's local Comparator check
 ```
 Lean `v4.36.0`, Mathlib `v4.36.0` (pinned in `lake-manifest.json`). Built on one commodity Linux
-machine (16 threads); a cold build of the explicit-bound chunks takes about 13 CPU-minutes.
+machine (16 threads). `python3 scripts/erdos_set_data.py` checks the optimized histogram
+against all 175,500 original mask combinations. Use `--write` to regenerate the chunks and table.
 `scripts/brute_statement.py` checks the step-4 statement in exact rationals on 400 random small
 configurations; `scripts/link_check.py` checks step 5 numerically on a small case (both sides
 0.492434525).

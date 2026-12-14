@@ -1,0 +1,34 @@
+# RomanoffProfile — upper density of p + 2ᵏ in Lean 4 (romanoff-profile-lean)
+
+> RomanoffProfile formalizes an upper bound on the proportion of positive integers that are odd and equal to a prime plus a power of two. Lean’s kernel checks a complete example with upper density at most 0.4925.
+
+Index of all results: https://github.com/fortunto2/discovery-lab-results
+
+## What Lean proves
+
+- [Theorem statements](https://github.com/fortunto2/romanoff-profile-lean/blob/main/Challenge.lean) — The Erdős–Habsieger–Roblot covering-obstruction bound applies to any finite set of odd primes. [Solution.lean](https://github.com/fortunto2/romanoff-profile-lean/blob/main/Solution.lean) supplies proofs for comparison with these statements.
+- [Erdős’ progression](https://github.com/fortunto2/romanoff-profile-lean/blob/main/RomanoffProfile/Covering.lean) — No integer n ≡ 7629217 (mod 11184810) is p + 2ᵏ. This gives upper density at most 1/2 − 1/11184810.
+- [Explicit bound](https://github.com/fortunto2/romanoff-profile-lean/blob/main/RomanoffProfile/ErdosSet.lean) — For Erdős’ set {3, 5, 7, 13, 17, 241} with T = 24, the kernel checks the distribution across 5,592,405 residue classes in 11 chunks. For every ε > 0, eventually A(N) ≤ (0.4925 + ε)·N, where A(N) counts the qualifying integers up to N.
+- [Shift model](https://github.com/fortunto2/romanoff-profile-lean/blob/main/RomanoffProfile/Link.lean) and [exact base-profile averaging](https://github.com/fortunto2/romanoff-profile-lean/blob/main/RomanoffProfile/Main.lean) — The reduction is exact for single-prime units. For concave functions the profile bound lies between the exact average and the plain Jensen bound.
+- [Additional kernel checks](https://github.com/fortunto2/romanoff-profile-lean/blob/main/RomanoffProfile/Certificate.lean) — Primality and orders of 2 for 24 base primes (lcm 65520) and 749 exact-profile unit primes up to 525,313. These checks are outside the comparator.
+
+## Scope of the numerical results
+
+- [Small numerical cross-check](https://github.com/fortunto2/romanoff-profile-lean/blob/main/scripts/link_check.py) — Both sides of the shift identity evaluate to 0.492434525 in the example.
+- [Romanoff certificate v1.2.0](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.2.0) — C₄₅ < 0.48926165 uses the averaging step for 400 units. Grouping, cell aggregation and numerical evaluation of this certificate lie outside the Lean proof. The formal bound here is 0.4925. The [README](https://github.com/fortunto2/romanoff-profile-lean/blob/main/README.md#what-is-not-formalized) describes the scope of the proof.
+
+## Verify
+
+- [Build the proofs](https://github.com/fortunto2/romanoff-profile-lean/blob/main/README.md#build) from the repository root with `lake build`. Lean and Mathlib are pinned to v4.36.0.
+- [Comparator script](https://github.com/fortunto2/romanoff-profile-lean/blob/main/scripts/verify-comparator.sh) checks that the solutions prove the stated theorems using Lean, con-ron and nanoda.
+
+## References
+
+- [Tao’s 45a entry at the cited revision](https://github.com/teorth/optimizationproblems/blob/e66ebee7a819bf0864d90ec8b5718833cee1c5a2/constants/45a.md) · [Tao PR #785](https://github.com/teorth/optimizationproblems/pull/785) · [D. N. Giraudin’s averaging lemma](https://hexagonmath.org/2611.00570v1)
+
+## Related repositories
+
+- [discovery-lab-results](https://github.com/fortunto2/discovery-lab-results) — Find each result, its sources, and a verification script.
+- [erdos-757-sidon45](https://github.com/fortunto2/erdos-757-sidon45) — Check Sidon subset sizes for Erdős Problem #757 using witnesses and enumeration data.
+- [romanoff-c45](https://github.com/fortunto2/romanoff-c45) — Inspect numerical certificates for upper bounds on Romanoff’s constant.
+- [superdupercomputer](https://github.com/fortunto2/superdupercomputer) — Run independent CPU jobs with the Rust scheduler `duper`.
