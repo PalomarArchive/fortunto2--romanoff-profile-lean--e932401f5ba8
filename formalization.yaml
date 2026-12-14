@@ -1,0 +1,233 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Upper density of p + 2^k: the covering-obstruction bound, its shift model, and exact base-profile averaging"
+  description: >-
+    Romanoff (1934) proved that the integers of the form p + 2^k (p prime, k >= 0) have positive
+    lower density; Erdős (1950) showed by covering congruences that a positive proportion of the
+    odd integers are not of this form. Tao's optimization-constants table defines C45 as the
+    asymptotic density, if it exists, of the odd integers of this form, measured among all
+    positive integers; its upper bounds (Habsieger-Roblot 2006 and later computer certificates)
+    rest on the covering-obstruction bound evaluated in a shift model. This project formalizes
+    that chain on Mathlib v4.36.0 (including its prime number theorem in arithmetic
+    progressions). (1) The covering-obstruction bound, for any finite set P of odd primes and
+    any positive integer T with 2^T = 1 mod q for q in P: for every eps > 0 and all large N, the
+    number of odd n <= N of the form p + 2^k is at most ((1/M) sum over a mod M of min(1/2,
+    kappa nu(a)) + eps) N, where M is the product of P, nu(a) counts the r mod T with a - 2^r a
+    unit mod M, and kappa = (prod q/(q-1)) / (T log 2). (2) Erdős' covering progression: no n =
+    7629217 mod 11184810 is a prime plus a power of two, hence the upper density is at most 1/2
+    - 1/11184810. (3) An explicit bound: step (1) for Erdős' covering set with T = 24, where the
+    kernel checks the exact distribution of nu over all 5,592,405 classes and a rigorous upper
+    bound for the right side (about 0.4924345): the upper density is at most 0.4925. (4) The
+    exact base-profile averaging lemma of the shift model: keeping each unit's shift exact
+    modulo gcd(D_u, 4) against the base survivors counted modulo 4 gives a bound between the
+    exact average and the plain Jensen bound, for any phi concave on [0, infinity). (5) The
+    link: by the Chinese remainder theorem the obstruction average of (1) equals exactly a
+    mixture of shift models (unit primes active independently with probability ord_q(2)/q),
+    hence it is bounded by the mixture of exact-profile bounds and by the Jensen bound, and the
+    density bound holds in that form. The numerical evaluation of any record certificate is not
+    formalized; 0.4925 is weaker than the published bounds.
+  authors:
+    - "Rustam Salavatov"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Rustam Salavatov"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11P32", "11B05", "11Y60"]
+
+sources:
+  - title: "Romanoff's constant: certificate for C45 < 0.48926165 (exact base profile modulo 4), release v1.2.0"
+    authors:
+      - "Rustam Salavatov"
+    id: "doi:10.5281/zenodo.25157165"
+    type: "other"
+    location: "https://github.com/fortunto2/romanoff-c45/releases/tag/v1.2.0"
+    relationship: "formalizes"
+    note: >-
+      The exact-profile lemma (shift kept exact modulo gcd(D, 4); survival factor
+      1 - (g/D) #{x in E : x = s - c mod g}) is stated and used in the certificate's README,
+      section c45-51-profile. This project formalizes that lemma for arbitrary finite data.
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "An upper bound 0.4893562 for the upper density of the integers p+2^k (Lemma 2)"
+    authors:
+      - "David Niedbala Giraudin"
+    id: "hexagon:2611.00570v1"
+    type: "paper"
+    location: "https://hexagonmath.org/2611.00570v1"
+    relationship: "background"
+    note: "His Lemma 2 averages the added primes by Jensen's inequality; the right-hand side of the main theorem is the plain mean-factor form of that step."
+    author_endorsement: "not-contacted"
+  - title: "Upper bound C45 < 0.48935468 via a translation-orbit generalized Jensen obstruction certificate"
+    authors:
+      - "Alexander LaVerdi"
+    id: "https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/23-romanoff-constant-c45"
+    type: "other"
+    location: "https://github.com/alexanderlvdi/verified-results"
+    relationship: "background"
+    note: "Units (clusters, coupled primes, fractional primes, mixed-order translation-orbit groups) and the unit-by-unit Jensen step."
+    author_endorsement: "not-contacted"
+  - title: "Optimization constants in mathematics, constant 45a (Romanoff)"
+    authors:
+      - "Terence Tao and contributors"
+    id: "https://github.com/teorth/optimizationproblems"
+    type: "other"
+    location: "https://github.com/teorth/optimizationproblems/blob/e66ebee7a819bf0864d90ec8b5718833cee1c5a2/constants/45a.md"
+    relationship: "background"
+    note: "Table of bounds for C45; the certificate romanoff-c45 v1.2.0 (C45 < 0.48926165, Tao PR #785) uses the step-4 averaging lemma; its numerical evaluation is not formalized here."
+    author_endorsement: "not-contacted"
+  - title: "On integers of the form p + 2^k"
+    authors:
+      - "Laurent Habsieger"
+      - "Xavier-François Roblot"
+    type: "paper"
+    location: "Acta Arithmetica 122 (2006), 45-50"
+    id: "doi:10.4064/aa122-1-4"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "The averaged obstruction inequality that step (1) formalizes, and the computed upper bound 0.490941, which is stronger than this entry's Lean-proved 0.4925."
+  - title: "Über einige Sätze der additiven Zahlentheorie"
+    authors:
+      - "N. P. Romanoff"
+    type: "paper"
+    location: "Math. Ann. 109 (1934), 668-678"
+    id: "doi:10.1007/BF01449161"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+  - title: "On integers of the form 2^k + p and some related problems"
+    authors:
+      - "P. Erdős"
+    type: "paper"
+    location: "Summa Brasil. Math. 2 (1950), 113-123"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "The covering system {3,5,7,13,17,241} (moduli dividing 24) and the covering-congruence argument behind the finite obstruction average are his; the residue 7629217 mod 11184810 is verified directly here."
+
+related_formalizations:
+  - id: "PALOMAR-2026-10-22-000002"
+    relationship: "independent"
+    note: "Hubbard formalizes Romanov's lower-density theorem and Erdős' complementary result using the subprogression 119477317 + 346729110t, obtained by imposing the additional condition 31 | n on 7629217 mod 11184810. This entry is the upper-density side; no statements are shared."
+
+status:
+  scope: >-
+    Formalized and proved (compared theorems): RomanoffProfile.erdos_obstruction (step 1, any
+    finite set of odd primes, as an eventual counting bound for every eps > 0, which is the
+    upper-density statement without a limsup); RomanoffProfile.erdos_progression and
+    RomanoffProfile.erdos_upper_density (step 2); RomanoffProfile.erdos_set_upper_density (step
+    3, density <= 0.4925, right side kernel-evaluated in 11 decide +kernel chunks of ~65 s);
+    RomanoffProfile.exact_le_profile_le_jensen and
+    RomanoffProfile.exact_le_profile_le_jensen_erdos (step 4); RomanoffProfile.link_eq,
+    RomanoffProfile.link_chain and RomanoffProfile.erdos_profile_pipeline (step 5, single-prime
+    units). Also in the repository, kernel-checked by decide +kernel (no native_decide), not
+    compared: primality and the multiplicative order of 2 for the 24 base primes of the
+    certificate romanoff-c45 v1.2.0 (lcm 65520) and its 749 exact-profile unit primes (up to
+    525,313). NOT formalized: the numerical evaluation of any record certificate (for v1.2.0:
+    1,088,673 base cells, 17,792 units, outward-rounded floating point, 0.48926165), its cell
+    aggregation, and units made of several primes (clusters, coupled primes). So this entry does
+    not prove C45 < 0.48926165 in Lean; its best Lean-proved numerical bound is 0.4925, weaker
+    than Habsieger-Roblot's 0.490941 and the computed certificates (about 0.4893): an end-to-end
+    kernel-checked instance, not a new bound.
+  sorry_count: 0  # Solution and all other files; Challenge.lean has nine theorem statements with sorry by design
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5 (statements, lemma and reduction proofs, certificate generator, critic)", "Claude Sonnet 5.5 (covering-progression proof)", "OpenAI GPT-6.3 via Codex (proofs of the link theorems; second-voice review)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Statements written by an agent from the sources and checked numerically (exact-rational
+        brute force of the lemma in scripts/brute_statement.py; a direct check of the covering
+        progression); proofs written by agents (Claude for steps 1-4 and the step-5 statements, GPT-6.3 for the step-5
+        proofs) and compiled with lake on Lean and Mathlib v4.36.0; step 5 checked numerically in
+        scripts/link_check.py; a Claude agent and Codex reviewed the submission as editors.
+      cost:
+        wall_time: "about one day"
+        spend_usd: "subscription-based"
+        hardware: "one commodity Linux machine (16 threads) for builds; cost $0 (own machine). The certificate chunks take about 13 CPU-minutes."
+      prompting_notes: "Agents were given the statements, a mathematical proof sketch for each, and the relevant Mathlib names (Jensen's inequality, Nat.isEquivalent_card_prime_modEq)."
+  spend_usd: "subscription-based"
+  notes: >-
+    The lemma and its certificate were found and prepared with Claude agents under the human
+    author's direction; statements and proofs of this formalization were produced by agents.
+    Proofs are machine-checked; no part of the proof was written by hand.
+
+fidelity:
+  divergences: >-
+    Counts use k >= 0; for odd n, k = 0 contributes only n = 3, so k >= 0 versus k >= 1 changes no
+    density statement. Upper density is not defined in Mathlib; the density statements are given in the equivalent
+    eventual form "for every eps > 0, for all large N, count(N) <= (bound + eps) N". Step 1 takes
+    any positive integer T with 2^T = 1 mod q for all q in P (a multiple of the lcm of the orders), which gives the
+    same bound as the lcm itself. Step 5 treats every unit as a single prime; the certificates also group primes into clusters and
+    coupled units, which is not formalized. The formal statement takes any concave phi on [0, infinity);
+    the certificate uses phi(x) = min(1/2, kappa x), stated separately. The certificate also
+    merges base cells by their weighted mean (a further concavity step) and evaluates with
+    outward rounding; neither is part of this entry.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude (Anthropic) agent prompted as a Palomar editor; same vendor as the author's tooling, not independent"
+    - "OpenAI Codex and GPT-6.3 prompted as Palomar editors (second voice)"
+  notes: >-
+    Statement checked against the certificate README by the submitter's agents and against an exact
+    brute-force test on random small data (scripts/brute_statement.py: 0 violations in 400 random
+    configurations); the lemma was also brute-forced on 11 configurations (60 cases) in the
+    certificate's own tests (profile/brute_profile.py). No human mathematician outside the project
+    has reviewed it. All reviewers received the same repository, and no independent human check of
+    the definitions was performed; survivalFactor and nu are the definitions to audit first, and for the link the unit-kill model (unitE: an active unit kills {0}) and mixW.
+
+alignment:
+  namespace: "RomanoffProfile"
+  statements:
+    - source: "Erdős' covering argument in the form used by the C45 certificates (Habsieger-Roblot, Salavatov, Giraudin, LaVerdi): the obstruction inequality"
+      lean: "RomanoffProfile.erdos_obstruction"
+      module: "Challenge"
+      status: "proved"
+      note: "Upper-density bound stated as an eventual counting inequality for every eps > 0; uses Mathlib's Nat.isEquivalent_card_prime_modEq."
+    - source: "Erdős-type covering progression: covering {3,5,7,13,17,241} from Erdős (1950); the residue 7629217 mod 11184810 is a residue class verified directly here (modulus 2·3·5·7·13·17·241)"
+      lean: "RomanoffProfile.erdos_progression"
+      module: "Challenge"
+      status: "proved"
+      note: "Covering set {3, 5, 7, 13, 17, 241}; all k >= 0, including the case p in the covering set."
+    - source: "Consequence: upper density of odd p + 2^k at most 1/2 - 1/11184810"
+      lean: "RomanoffProfile.erdos_upper_density"
+      module: "Challenge"
+      status: "proved"
+      note: "Eventual counting form, every eps > 0."
+    - source: "the covering-obstruction bound for his covering set {3,5,7,13,17,241}, T = 24, with a kernel-checked upper bound for its right side"
+      lean: "RomanoffProfile.erdos_set_upper_density"
+      module: "Challenge"
+      status: "proved"
+      note: "The kernel checks the exact survivor histogram and a rigorous upper bound using log 2 > 0.6931471803; the expression is approximately 0.4924345; the theorem proves density <= 0.4925."
+    - source: "romanoff-c45 v1.2.0, README c45-51-profile: exact-profile lemma"
+      lean: "RomanoffProfile.exact_le_profile_le_jensen"
+      module: "Challenge"
+      status: "proved"
+      note: "Both inequalities, for arbitrary finite data and any phi concave on [0, infinity)."
+    - source: "same, with phi(x) = min(1/2, kappa x) of Erdős' argument"
+      lean: "RomanoffProfile.exact_le_profile_le_jensen_erdos"
+      module: "Challenge"
+      status: "proved"
+      note: "Special case used by the certificate."
+    - source: "Chinese remainder reduction of the obstruction average to the shift model (implicit in Habsieger-Roblot and the certificates)"
+      lean: "RomanoffProfile.link_eq"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact equality for any phi; unit primes active independently with probability ord_q(2)/q, active units kill one shifted class; no oddness hypothesis on Mb (it also holds for even Mb)."
+    - source: "the averaging chain in the shift model: exact average <= exact-profile bound <= Jensen bound, mixed over unit activity"
+      lean: "RomanoffProfile.link_chain"
+      module: "Challenge"
+      status: "proved"
+      note: "phi concave on [0, infinity); the last bound is phi(|R(b)| prod (1 - 1/q))."
+    - source: "density bound in the exact-profile form (single-prime units; the certificates' grouped units, cell aggregation and numerical evaluation are outside this formalization)"
+      lean: "RomanoffProfile.erdos_profile_pipeline"
+      module: "Challenge"
+      status: "proved"
+      note: "Eventual counting form, every eps > 0; P = base primes and unit primes, disjoint."
+
+acknowledgements: "Mathlib; the Palomar template; D. N. Giraudin and A. LaVerdi, whose averaging steps this lemma refines."

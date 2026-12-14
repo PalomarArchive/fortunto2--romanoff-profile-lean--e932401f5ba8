@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RomanoffProfile.exact_le_profile_le_jensen",
+    "RomanoffProfile.exact_le_profile_le_jensen_erdos",
+    "RomanoffProfile.erdos_obstruction",
+    "RomanoffProfile.erdos_progression",
+    "RomanoffProfile.erdos_upper_density",
+    "RomanoffProfile.erdos_set_upper_density",
+    "RomanoffProfile.link_eq",
+    "RomanoffProfile.link_chain",
+    "RomanoffProfile.erdos_profile_pipeline"
+  ],
+  "definition_names": [
+    "RomanoffProfile.red",
+    "RomanoffProfile.survivors",
+    "RomanoffProfile.exactAvg",
+    "RomanoffProfile.profile",
+    "RomanoffProfile.survivalFactor",
+    "RomanoffProfile.profileAvg",
+    "RomanoffProfile.jensenBound",
+    "RomanoffProfile.erdosPhi",
+    "RomanoffProfile.IsPrimeAddPow2",
+    "RomanoffProfile.nu",
+    "RomanoffProfile.kappa",
+    "RomanoffProfile.baseR",
+    "RomanoffProfile.unitE",
+    "RomanoffProfile.mixW"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
